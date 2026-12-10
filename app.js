@@ -541,7 +541,9 @@ async function gate() {
     try { await unlock(pass); store.set(PASS, pass); return ''; }
     catch (e) { return e.name === 'OperationError' ? 'That passphrase does not open this copy.' : `The data could not be loaded (${e.message}). A locked copy has to be opened from its web address.`; }
   };
-  if (!await attempt(store.get(PASS, ''))) return start();
+  const key = (location.hash.match(/^#key=(.+)$/) || [])[1];                     // a link that carries the passphrase: .../#key=...
+  if (key) history.replaceState(null, '', location.pathname + location.search);  // it does not stay in the address bar
+  for (const pass of [key && decodeURIComponent(key), store.get(PASS, '')]) if (pass && !await attempt(pass)) return start();
   $('#main').innerHTML = '<form id="gate" class="pad"><h2>This copy is locked</h2><p>Enter the passphrase you were given. This browser will remember it.</p>'
     + '<input id="pass" type="password" autocomplete="current-password" size="34" autofocus> <button type="submit">Open</button><p id="gate-msg" class="no"></p></form>';
   $('#gate').addEventListener('submit', async e => {
