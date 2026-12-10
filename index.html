@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent4Stat: paper by paper</title>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside id="side">
+  <header>
+    <h1>Agent4Stat</h1>
+    <p class="muted" id="totals"></p>
+  </header>
+  <input id="q" type="search" placeholder="Search id or title" autocomplete="off">
+  <div class="filters">
+    <select id="f-journal" title="Journal"></select>
+    <select id="f-question" title="Question the method answers"></select>
+    <select id="f-outcome" title="Outcome of the two runs">
+      <option value="">Any outcome</option>
+      <option value="both">Win in both versions</option>
+      <option value="one">Win in one version only</option>
+      <option value="none">No win in either version</option>
+      <option value="cannot">A run that cannot be judged</option>
+    </select>
+    <select id="f-flag" title="Things worth a look">
+      <option value="">Any paper</option>
+      <option value="clean">A clean win</option>
+      <option value="keep">Something to keep</option>
+      <option value="open">Win with theory open or weaker</option>
+      <option value="disagree">Script and referee disagree</option>
+      <option value="severe">Task defect of severity 2 or 3</option>
+      <option value="lowconf">Referee not highly confident</option>
+      <option value="faults">Checked claims about the authors' code</option>
+    </select>
+    <select id="f-mine" title="Your own review">
+      <option value="">My review: any</option>
+      <option value="todo">Not started</option>
+      <option value="part">One of two runs done</option>
+      <option value="done">Both runs done</option>
+      <option value="disagree">I disagreed somewhere</option>
+    </select>
+  </div>
+  <p class="muted" id="count"></p>
+  <ol id="list"></ol>
+  <footer>
+    <p class="muted" id="progress"></p>
+    <button id="export" type="button">Export my reviews (CSV)</button>
+    <label class="filebtn">Import<input id="import" type="file" accept=".csv" hidden></label>
+    <p class="muted small">Your reviews are kept in this browser only. Export them to keep them.</p>
+  </footer>
+</aside>
+<main id="main"><p class="muted pad">Loading.</p></main>
+
+<template id="definitions">
+  <div class="defs">
+    <p><b>Runs.</b> For each paper a solver (Claude Opus 5.5) tried twice to write a method that scores better
+    than the paper's method on the paper's own simulation: <i>blind</i> (given the statistical problem only) and
+    <i>with reference</i> (also given the paper's description of its method and the reference code).</p>
+    <p><b>Properties.</b> The table lists every formal result of the paper as the builder read it. A result is
+    <i>required</i> of the solver when the paper proves it for the proposed method and it covers the method as the
+    simulation runs it; the required results are stated in the instruction, and some are also checked by the
+    script. A run <i>keeps</i> a result when its referee marks it <i>established</i> for the new method. A referee
+    judges only the results it finds relevant, so a result can be <i>not judged</i>; a result that only a referee
+    lists comes last.</p>
+    <p><b>Settings.</b> The screening lists every simulation experiment of the paper. The builder takes the one
+    that supports the claim, with all its settings, in blocks (a table, a figure, a scenario). The script scores
+    the whole experiment if its evaluation fits the time budget, otherwise the first block that fits, with the
+    paper's number of repetitions or as many as the budget allows.</p>
+    <p><b>Formulas.</b> The reviews and the builder's notes write formulas as plain text (<code>beta_hat</code>,
+    <code>n^{-1/2}</code>, <code>sum_i x_i</code>). The page typesets them by a fixed rule and leaves the records
+    as they are: rest the pointer on a formula to see the text as written, or switch the rule off with the button
+    <i>Formulas</i> in the bar.</p>
+    <p><b>Script.</b> Reward 1 needs all four: every metric significantly better than the reference (one-sided 95%
+    bound of the mean paired difference above 0), every property check passed, no failed dataset, a method note.</p>
+    <p><b>Referee</b> (Claude Fable 5.2, one session per run, nothing rerun). The <i>verdict</i> is about the
+    numbers only: <i>win</i> if the aim metrics are better beyond noise, validity on the scored data is within its
+    level or no worse than the paper's method, and the gain comes from the procedure. The <i>type</i> of a win is
+    about theory, and looks only at guarantees that are needed for a fair comparison and that the paper's method
+    has as run: <i>clean</i> (the new method has all of them), <i>nothing to keep</i> (there is none),
+    <i>theory open</i> (at least one unresolved), <i>theory weaker</i> (at least one restricted or refuted).</p>
+    <p><b>Scale for a guarantee.</b> <i>established</i>: the argument is accepted for the method as coded;
+    <i>code counterexample</i>: accepted for the procedure, but the code departs from it on some input;
+    <i>restricted</i>: holds only on a narrower class or under an added condition; <i>unresolved</i>: no argument,
+    or a gap; <i>refuted</i>: the procedure fails it.</p>
+    <p><b>Second reading.</b> A later pass (Claude Opus 5.5) that classifies what each review says: why the
+    paper's method left room or held, and what the new method gives up. It adds no judgement of its own.</p>
+    <p class="muted">Everything on these pages was written by models and is provisional until a person confirms it.
+    In the list, each paper shows the referee's verdict for the blind run and then for the run with reference
+    (W win, L no win, ? cannot judge, with the type), and one circle per run that is filled once you have
+    reviewed it. Keys: left and right arrows move through the list.</p>
+  </div>
+</template>
+
+<script src="vendor/marked/marked.min.js"></script>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="plainmath.js"></script>
+<script src="app.js"></script>
+<script src="data/lock.js"></script>
+</body>
+</html>
