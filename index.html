@@ -59,16 +59,21 @@
     <p><b>Runs.</b> For each paper a solver (Claude Opus 5.5) tried twice to write a method that scores better
     than the paper's method on the paper's own simulation: <i>blind</i> (given the statistical problem only) and
     <i>with reference</i> (also given the paper's description of its method and the reference code).</p>
+    <p><b>Reading a page.</b> Each part opens with a table or a row of short facts; the text the agents wrote is
+    folded under it and opens on a click. A word with a dotted line under it, a coloured label or a column heading
+    shows its definition when the pointer rests on it. All definitions are listed at the end of this panel.</p>
     <p><b>Properties.</b> The table lists every formal result of the paper as the builder read it. A result is
     <i>required</i> of the solver when the paper proves it for the proposed method and it covers the method as the
     simulation runs it; the required results are stated in the instruction, and some are also checked by the
     script. A run <i>keeps</i> a result when its referee marks it <i>established</i> for the new method. A referee
-    judges only the results it finds relevant, so a result can be <i>not judged</i>; a result that only a referee
-    lists comes last.</p>
-    <p><b>Settings.</b> The screening lists every simulation experiment of the paper. The builder takes the one
-    that supports the claim, with all its settings, in blocks (a table, a figure, a scenario). The script scores
-    the whole experiment if its evaluation fits the time budget, otherwise the first block that fits, with the
-    paper's number of repetitions or as many as the budget allows.</p>
+    judges only the results it finds relevant, so a cell can be empty; a result that only a referee lists comes
+    last.</p>
+    <p><b>Settings.</b> Three columns. <i>Paper</i>: the experiment that supports the claim, with all its settings,
+    as the builder wrote them down. <i>Our test</i>: what the script scores, which is the whole experiment if its
+    evaluation fits the time budget, otherwise the first block that fits, with the paper's number of repetitions
+    or as many as the budget allows. <i>Development data</i>: the datasets with their true values that the solver
+    was given; each comes from its own random draw of the parameters. The rows under <i>Parameters of the data</i>
+    give the values of each parameter in the three (a list, a range, or the shape of a vector or matrix).</p>
     <p><b>Formulas.</b> The reviews and the builder's notes write formulas as plain text (<code>beta_hat</code>,
     <code>n^{-1/2}</code>, <code>sum_i x_i</code>). The page typesets them by a fixed rule and leaves the records
     as they are: rest the pointer on a formula to see the text as written, or switch the rule off with the button
